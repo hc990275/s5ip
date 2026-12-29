@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "s5ip"
+version = "1.0.0"
+description = "Collect and verify public IPv4 endpoints resolved from explicitly configured domains."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "hc990275" }]
+dependencies = []
+
+[project.scripts]
+s5ip = "s5ip.cli:main"
+
+[tool.setuptools]
+packages = ["s5ip"]

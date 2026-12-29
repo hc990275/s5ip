@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from s5ip.models import Candidate, ProbeResult, Settings
-from s5ip.output import render_csv, render_json, render_subscription, write_outputs
+from s5ip.output import render_csv, render_ip_list, render_json, render_subscription, write_outputs
 from s5ip.probe import probe_candidate, probe_candidates, score
 
 
@@ -72,11 +72,20 @@ class OutputTests(unittest.TestCase):
         self.assertIn("1.1.1.1", render_csv(self.results))
         self.assertIn("s5ip-001", render_subscription(self.results))
         self.assertEqual(json.loads(render_json(self.results))[0]["attempts"], 3)
+        self.assertEqual(render_ip_list(self.results), "1.1.1.1\n")
+
+    def test_ip_list_sorts_and_deduplicates(self):
+        results = [
+            ProbeResult("1.1.1.2", "example.com", 443, (10.0,), 1),
+            ProbeResult("1.1.1.1", "example.com", 443, (10.0,), 1),
+            ProbeResult("1.1.1.2", "example.net", 443, (12.0,), 1),
+        ]
+        self.assertEqual(render_ip_list(results), "1.1.1.1\n1.1.1.2\n")
 
     def test_writes_all_outputs_atomically_to_requested_directory(self):
         with tempfile.TemporaryDirectory() as directory:
             paths = write_outputs(Path(directory), self.results)
-            self.assertEqual({path.name for path in paths}, {"results.csv", "results.json", "subscription.txt"})
+            self.assertEqual({path.name for path in paths}, {"results.csv", "results.json", "subscription.txt", "ip.txt"})
             self.assertTrue(all(path.is_file() for path in paths))
 
 

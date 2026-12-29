@@ -10,7 +10,7 @@ This project was designed after studying the behavior and operational issues in 
 - Keeps only globally routable IPv4 addresses; rejects private, loopback, reserved, multicast, malformed, and IPv6 answers.
 - Checks TCP connection reachability with configurable timeouts, attempts, and a bounded thread pool. It sends no application payload.
 - Ranks reachable candidates by median connect time and successful-attempt ratio.
-- Writes CSV, JSON, and generic subscription-style output with atomic file replacement.
+- Writes a repository-friendly `ip.txt` (one reachable IP per line), plus CSV, JSON, and generic subscription-style output with atomic file replacement.
 - Runs deterministically in unit tests without live DNS or IP probes.
 
 It does not perform bandwidth downloads, identify user location, ship cached IP inventories, or run scheduled probes by default. A TCP connect time is a reachability/latency observation, not a complete application-health or throughput measurement.
@@ -47,8 +47,9 @@ For installation in a virtual environment, `python -m pip install .` provides th
 - `results.csv`: one row per reachable address, with median/mean TCP connect time and score.
 - `results.json`: same result fields in JSON.
 - `subscription.txt`: `<ip>:<port># s5ip-NNN` lines with generic labels.
+- `ip.txt`: unique reachable IPv4 addresses, one per line; this is the only generated file committed by the manually triggered GitHub Actions probe.
 
-Generated output is runtime data and is not committed by CI. The GitHub Actions workflow runs deterministic tests on pushes and pull requests. A manually dispatched run also resolves and probes these domains on TCP port 443: `cf.090227.xyz`, `saas.sin.fan`, and `cloudflare-ip.mofashi.ltd`. Results are uploaded as a seven-day artifact; they are not pushed to the repository. The probe job has read-only repository permission and a 15-minute job timeout.
+The GitHub Actions workflow runs deterministic tests on pushes and pull requests. A manually dispatched run also resolves and probes these domains on TCP port 443: `cf.090227.xyz`, `saas.sin.fan`, and `cloudflare-ip.mofashi.ltd`. It commits only `ip.txt` when its contents change. Detailed CSV/JSON/subscription outputs are uploaded as a seven-day artifact. The probe job has write permission only for this scoped list update and a 15-minute job timeout.
 
 ## Development checks
 

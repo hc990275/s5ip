@@ -24,11 +24,14 @@ jobs:
         run: python -m compileall -q s5ip tests
 
   ip-probe:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
+      contents: write
+    concurrency:
+      group: s5ip-ip-list
+      cancel-in-progress: false
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -56,3 +59,14 @@ jobs:
           path: out/
           if-no-files-found: warn
           retention-days: 7
+      - name: Commit updated IP list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ip.txt
+          if git diff --cached --quiet; then
+            echo "ip.txt is unchanged"
+            exit 0
+          fi
+          git commit -m "data: update reachable IP list"
+          git push

@@ -40,6 +40,12 @@ def render_subscription(results: list[ProbeResult]) -> str:
     return "\n".join(lines) + ("\n" if lines else "")
 
 
+def render_ip_list(results: list[ProbeResult]) -> str:
+    """Render unique reachable IPv4 addresses, one per line."""
+    addresses = sorted({item.address for item in results})
+    return "".join(f"{address}\n" for address in addresses)
+
+
 def render_json(results: list[ProbeResult]) -> str:
     payload = [
         {
@@ -57,19 +63,20 @@ def render_json(results: list[ProbeResult]) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
-def write_outputs(directory: Path, results: list[ProbeResult]) -> tuple[Path, Path, Path]:
+def write_outputs(directory: Path, results: list[ProbeResult]) -> tuple[Path, ...]:
     directory.mkdir(parents=True, exist_ok=True)
     contents = {
         "results.csv": render_csv(results),
         "results.json": render_json(results),
         "subscription.txt": render_subscription(results),
+        "ip.txt": render_ip_list(results),
     }
     paths: list[Path] = []
     for name, content in contents.items():
         path = directory / name
         _atomic_write(path, content)
         paths.append(path)
-    return tuple(paths)  # type: ignore[return-value]
+    return tuple(paths)
 
 
 def _atomic_write(path: Path, content: str) -> None:

@@ -1,4 +1,4 @@
-name: Tests
+name: Tests and IP probe
 
 on:
   push:
@@ -22,3 +22,37 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Compile source and tests
         run: python -m compileall -q s5ip tests
+
+  ip-probe:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Resolve and probe configured domains
+        run: >-
+          python -m s5ip
+          --domain cf.090227.xyz
+          --domain saas.sin.fan
+          --domain cloudflare-ip.mofashi.ltd
+          --port 443
+          --timeout 2
+          --attempts 2
+          --workers 20
+          --max-candidates 100
+          --output out
+      - name: Upload probe results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s5ip-results-${{ github.run_id }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 7

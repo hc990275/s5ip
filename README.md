@@ -48,7 +48,7 @@ For installation in a virtual environment, `python -m pip install .` provides th
 - `results.json`: same result fields in JSON.
 - `subscription.txt`: `<ip>:<port># s5ip-NNN` lines with generic labels.
 
-Generated output is local runtime data and is not committed by CI. The CI workflow runs tests only; it does not perform network probes or push generated results.
+Generated output is runtime data and is not committed by CI. The GitHub Actions workflow runs deterministic tests on pushes and pull requests. A manually dispatched run also resolves and probes these domains on TCP port 443: `cf.090227.xyz`, `saas.sin.fan`, and `cloudflare-ip.mofashi.ltd`. Results are uploaded as a seven-day artifact; they are not pushed to the repository. The probe job has read-only repository permission and a 15-minute job timeout.
 
 ## Development checks
 
